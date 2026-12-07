@@ -1,0 +1,5 @@
+{
+  "sample": "sample.tsv",
+  "invalid": "invalid.tsv",
+  "expected": "Weighted monotone fit | 7 readings | 4 blocks\nFirst\tLast\tWeight\tFit\n1\t1\t1\t0\n2\t4\t5\t3\n5\t6\t4\t7.5\n7\t7\t1\t9\nWeighted squared error: 13\n"
+}
