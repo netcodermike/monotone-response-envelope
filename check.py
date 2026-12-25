@@ -43,3 +43,13 @@ if __name__ == "__main__":
     invalid = run(SPEC["invalid"])
     assert invalid.returncode == 2 and invalid.stderr, (invalid.stdout, invalid.stderr)
     print("Sample and invalid-input checks passed.")
+
+if __name__ == "__main__":
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "descending.tsv"
+        path.write_text("reading\tweight\n4\t1\n1\t1\n3\t3\n")
+        output = subprocess.check_output([*command(), "--decreasing", path], text=True)
+        assert "2\t3\t4\t2.5" in output and "error: 3" in output
+        path.write_text("reading\tweight\n1+2\n")
+        assert run(path).returncode == 2

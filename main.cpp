@@ -17,11 +17,12 @@ struct Block {
 };
 
 int main(int argc, char* argv[]) {
-    if (argc != 2) {
-        std::cerr << "Usage: monotone-response measurements.tsv\n";
+    const bool decreasing = argc == 3 && std::string(argv[1]) == "--decreasing";
+    if (!decreasing && argc != 2) {
+        std::cerr << "Usage: monotone-response [--decreasing] measurements.tsv\n";
         return 2;
     }
-    std::ifstream dataset(argv[1]);
+    std::ifstream dataset(argv[argc - 1]);
     std::string line;
     if (!std::getline(dataset, line) || (line != "reading\tweight" && line != "reading\tweight\r")) {
         std::cerr << "Expected a reading and weight TSV header.\n";
@@ -37,7 +38,8 @@ int main(int argc, char* argv[]) {
         long double reading;
         long double weight;
         std::string extra;
-        if (readings.size() >= 100000 || !(row >> reading >> weight) || row >> extra ||
+        if (readings.size() >= 100000 || !(row >> reading) || row.get() != '\t' ||
+            row.peek() == '\t' || !(row >> weight) || row >> extra ||
             !std::isfinite(reading) || std::abs(reading) > 1e60L || !std::isfinite(weight) ||
             weight < 1e-60L || weight > 1e60L) {
             std::cerr << "Invalid reading or weight at line " << readings.size() + 2 << ".\n";
@@ -50,7 +52,7 @@ int main(int argc, char* argv[]) {
         while (blocks.size() > 1) {
             const auto right = blocks.back();
             auto& left = blocks[blocks.size() - 2];
-            if (left.fitted() < right.fitted()) {
+            if (decreasing ? left.fitted() > right.fitted() : left.fitted() < right.fitted()) {
                 break;
             }
             left.end = right.end;
@@ -64,7 +66,7 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    std::cout << std::setprecision(8) << "Weighted monotone fit | " << readings.size()
+    std::cout << std::setprecision(8) << ("Weighted ") << (decreasing ? "decreasing" : "monotone") << " fit | " << readings.size()
               << " readings | " << blocks.size() << " blocks\n"
               << "First\tLast\tWeight\tFit\n";
     long double error = 0;
